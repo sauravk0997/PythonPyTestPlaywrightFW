@@ -1,18 +1,26 @@
+# Python
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .idea/
 *.iml
 .DS_Store
 
-# Allure reports
-reports/allure-results/
-reports/allure-reports/
-reports/allure-report/
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Test outputs
+reports/*
+!reports/.gitkeep
+test-results/
+playwright-report/
+allure-results/
+allure-report/
 
 # Logs
 *.log
-
-# Secrets
-.env
+log/*.txt
