@@ -17,11 +17,38 @@ def pytest_configure(config):
 
 
 @pytest.fixture(scope="class")
-def browser_context(browser):
-    """Create an isolated context using the browser selected by --browser."""
+def browser_context(playwright, request):
+    """Launch the browser selected by --browser and create an isolated context."""
+    browser_name = request.config.getoption("browser")
+
+    if browser_name == "chromium":
+        browser = playwright.chromium.launch(
+            headless=False,
+            slow_mo=1000,
+            args=["--start-maximized"]
+        )
+
+    elif browser_name == "firefox":
+        browser = playwright.firefox.launch(
+            headless=False,
+            slow_mo=1000
+        )
+
+    elif browser_name == "webkit":
+        browser = playwright.webkit.launch(
+            headless=False,
+            slow_mo=1000
+        )
+
+    else:
+        raise ValueError(f"Unsupported browser: {browser_name}")
+
     context = browser.new_context(no_viewport=True)
+
     yield context
+
     context.close()
+    browser.close()
 
 
 @pytest.fixture(scope="class")
