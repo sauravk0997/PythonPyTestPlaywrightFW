@@ -1,16 +1,7 @@
 {
-    "login_users": [
-        {
-            "username": "standard_user",
-            "password": "secret_sauce"
-        },
-        {
-            "username": "problem_user",
-            "password": "secret_sauce"
-        },
-        {
-            "username": "performance_glitch_user",
-            "password": "secret_sauce"
-        }
-    ]
+  "login_users": [
+    {"username": "standard_user"},
+    {"username": "problem_user"},
+    {"username": "performance_glitch_user"}
+  ]
 }
