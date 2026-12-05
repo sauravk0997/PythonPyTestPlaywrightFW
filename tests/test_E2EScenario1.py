@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from pages.aboutPage import AboutPage
@@ -8,8 +10,6 @@ from pages.cartPage import CartPage
 from pages.infoPage import InfoPage
 from pages.overviewPage import OverviewPage
 from utilities.baseClass import BaseClass
-from utilities.excelData import ExcelUtilities
-from utilities.PathUtilites import PathUtilities
 from utilities.logger import generateLog
 from utilities.loginDataUtilities import LoginDataUtilities
 
@@ -25,7 +25,6 @@ class TestE2EScenario1(BaseClass):
         self.overview_page = OverviewPage(page)
         self.inventory_page = InventoryPage(page)
         self.about_page = AboutPage(page)
-        self.excel_utilities = ExcelUtilities()
 
     @pytest.mark.regression
     @pytest.mark.parametrize("username, password", LoginDataUtilities.get_user("standard_user"))
@@ -51,7 +50,6 @@ class TestE2EScenario1(BaseClass):
         self.home_page.isOpened()
         self.home_page.clickLogout()
 
-
     @pytest.mark.smoke
     @pytest.mark.parametrize("username, password", LoginDataUtilities.get_user("standard_user"))
     def test_login_specific_user(self, page, username, password):
@@ -60,9 +58,12 @@ class TestE2EScenario1(BaseClass):
         self.home_page.clickLogout()
 
     def test_login_excel_data(self, page):
-        CONFIG_PATH = PathUtilities.get_test_data_path("user_data.xlsx")
-        username = self.excel_utilities.get_cell_data(CONFIG_PATH, "Sheet2", 1, 2)
-        password = self.excel_utilities.get_cell_data(CONFIG_PATH, "Sheet2", 2, 2)
+        # Credentials are deliberately sourced from environment variables,
+        # not from a workbook committed to the repository.
+        username = os.getenv("TEST_USERNAME", "standard_user")
+        password = os.getenv("TEST_PASSWORD")
+        if not password:
+            pytest.fail("TEST_PASSWORD is missing from the environment.")
         self.login_page.login_to_home(username, password)
         self.home_page.isOpened()
         self.home_page.clickLogout()
@@ -85,20 +86,12 @@ class TestE2EScenario1(BaseClass):
         self.home_page.isOpened()
         try:
             for inventory in range(self.home_page.get_inventories_count()):
-                    self.home_page.get_all_inventories().nth(inventory).click()
-                    logger = generateLog().log()
-                    logger.info(self.inventory_page.get_inventory_details_text())
-                    print(self.inventory_page.get_inventory_details_text())
-                    self.inventory_page.click_Inventory_AddToCartButton()
-                    self.inventory_page.click_back_ToProductsButton()
-        except:
-            print("Error occured while navigating to inventory page")
+                self.home_page.get_all_inventories().nth(inventory).click()
+                logger = generateLog().log()
+                logger.info(self.inventory_page.get_inventory_details_text())
+                print(self.inventory_page.get_inventory_details_text())
+                self.inventory_page.click_Inventory_AddToCartButton()
+                self.inventory_page.click_back_ToProductsButton()
+        except Exception as exc:
+            pytest.fail(f"Error occurred while navigating to inventory page: {exc}")
         self.home_page.clickLogout()
-
-
-
-
-
-
-
-
